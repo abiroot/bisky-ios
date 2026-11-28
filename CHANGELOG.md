@@ -1,3 +1,31 @@
+## 2.8.0
+
+The Privacy link can be hidden. Nothing that worked in 2.7.0 changed.
+
+- **`showPrivacy`** appearance flag: `false` hides the "Privacy" link under the message box, for an
+  app that shows its own privacy notice (`BiskyAppearance(showPrivacy: false)`). Like every flag it goes on the chat URL
+  and in the `appearance` message; unset, the retailer's choice stands (Assistant › Look, on by default).
+
+## 2.7.0
+
+Holdout tests. Nothing that worked in 2.6.1 changed.
+
+- **`BiskyEligibility.isEnabled(organization:shopperId:)` (async)**: whether to show the shopper the assistant at all. During a retailer's holdout
+  test a share of its shoppers never sees the assistant, so the test can compare what they order
+  with everyone else; ask before you draw any entry point (a home tile, a search bar button, a
+  chat link) and draw none when it answers false. Without a test it always answers true, so
+  asking changes nothing until one starts. No shopper id answers true without a request; an
+  answer is kept 10 minutes; when Bisky cannot answer (offline, a timeout, a refusal), the
+  shopper's last answer stands, also from an earlier launch, else true. Never throws.
+- **Answers kept across launches** in `UserDefaults.standard` (or the `storage:` you pass), so a
+  held-out shopper stays held out when a later launch cannot reach Bisky. `timeout:` now bounds
+  the request itself too.
+- `eligibilityURL` and `parseEligibility`, the rules it follows, tested against the shared
+  `eligibility_v1.json` like every Bisky SDK, with `storedEligibility` for stored answers.
+- **For a held-out shopper, preload nothing either**: when `isEnabled` answers false, create no `BiskyAgentController` and call no `preload()`
+  for them (README, "Holdout tests"): a hidden, preloaded chat still loads the page and opens a
+  session. Report every order to POST /v1/orders, the chat's own included.
+
 ## 2.6.1
 
 Only the shopper leaves the app.

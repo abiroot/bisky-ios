@@ -46,6 +46,7 @@ private func appearance(_ data: [String: Any]) throws -> BiskyAppearance {
         showWelcome: data["showWelcome"] as? Bool,
         showBack: data["showBack"] as? Bool,
         showPoweredBy: data["showPoweredBy"] as? Bool,
+        showPrivacy: data["showPrivacy"] as? Bool,
         hideOrderHelp: data["hideOrderHelp"] as? Bool,
         hideVoice: data["hideVoice"] as? Bool,
         hideCall: data["hideCall"] as? Bool
@@ -83,6 +84,7 @@ private let everything = BiskyAppearance(
     showCheckout: false, showNewChat: true, showHistory: false, showFollowUps: false, showSteps: true, productSheet: false,
     addFromCards: true,
     showAssistantName: false, showStarters: true, showWelcome: false, showBack: true, showPoweredBy: false,
+    showPrivacy: true,
     hideOrderHelp: true, hideVoice: false, hideCall: true
 )
 
@@ -103,14 +105,14 @@ final class AppearanceContractTests: XCTestCase {
 
         // Every key is a field: all set, all sent, in the fixture's order.
         let pairs = everything.pairs
-        XCTAssertEqual(pairs.count, 40)
+        XCTAssertEqual(pairs.count, 41)
         XCTAssertEqual(pairs.map(\.0), BiskyAppearance.keys)
         XCTAssertEqual(pairs.map(\.1.query), [
             "auto", "#000001", "#000002", "#000003", "#000004", "square", "plain",
             "#000005", "#000006", "#000007", "#000008", "#000009", "#00000A", "#00000B", "#00000C",
             "pill", "soft", "manrope", "Avenir Next", "photos",
             "true", "false", "true", "false", "true", "false", "true", "false", "false", "true", "false",
-            "true", "false", "true", "false", "true", "false", "true", "false", "true",
+            "true", "false", "true", "false", "true", "false", "true", "true", "false", "true",
         ])
         // The colours are the fields that take #RRGGBB, the flags the ones sent as booleans.
         XCTAssertEqual(pairs.filter { $0.1.query.hasPrefix("#") }.map(\.0), fixture["colors"] as? [String])
@@ -183,6 +185,13 @@ final class AppearanceContractTests: XCTestCase {
         // And in the appearance message, as JSON booleans.
         let json = HostMessage.appearance(merged).json()
         XCTAssertTrue(json.contains(#""data":{"showBack":false,"showPoweredBy":true,"showWelcome":false}"#), json)
+        XCTAssertEqual(
+            BiskyAgentController.chatURL(
+                host: BiskyAgentController.defaultHost, organization: "suppy",
+                appearance: BiskyAppearance(showPoweredBy: false, showPrivacy: false)
+            ).absoluteString,
+            "\(bisky)/c/suppy?embed=ios&sdk=\(BiskySDK.version)&showPoweredBy=false&showPrivacy=false"
+        )
     }
 
     func testMergesWhatWasSetOverWhatWasSetBefore() {

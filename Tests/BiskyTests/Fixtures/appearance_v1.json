@@ -38,6 +38,7 @@
 		"showWelcome",
 		"showBack",
 		"showPoweredBy",
+		"showPrivacy",
 		"hideOrderHelp",
 		"hideVoice",
 		"hideCall"
@@ -319,6 +320,7 @@
 		"showWelcome",
 		"showBack",
 		"showPoweredBy",
+		"showPrivacy",
 		"hideOrderHelp",
 		"hideVoice",
 		"hideCall"

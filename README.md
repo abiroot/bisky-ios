@@ -418,6 +418,7 @@ controller.setAppearance(BiskyAppearance(scheme: .light, showBasket: false))
 | `showWelcome` | the welcome screen's title, line and suggestions. `false` when your app draws its own first screen (since 2.2.0) |
 | `showBack` | a back arrow before the logo that closes the chat, for a chat opened as a full page (since 2.2.0) |
 | `showPoweredBy` | "Powered by Bisky"; takes effect only where Bisky allows the retailer to hide it (since 2.2.0) |
+| `showPrivacy` | The "Privacy" link under the message box; `false` for an app that shows its own privacy notice (since 2.8.0) |
 | `hideOrderHelp` | `true` hides "Help with an order" |
 | `hideVoice` | `true` hides the microphone: voice messages and dictation |
 | `hideCall` | `true` hides the live voice call |
@@ -504,6 +505,41 @@ The Install screen has the signing code for Node, and the Flutter package's READ
   prompt never shows.
 - Web Inspector can attach in debug builds (`isInspectable`, iOS 16.4+), and in any build
   with `debug: true`.
+
+## Holdout tests: ask before you show the assistant
+
+During a pilot, a retailer can run a holdout test: a share of its shoppers (10% is usual) never
+sees the assistant, and Bisky's Reports › Holdout test compares what both groups order. Your app
+takes part by asking, for each signed-in shopper, before it draws any entry point to the
+assistant (a home tile, a search bar button, a chat link):
+
+```swift
+let show = await BiskyEligibility.isEnabled(organization: "suppy", shopperId: customer.id)
+```
+
+Draw no entry point when it answers false. The same shopper always gets the same answer for one
+test. Without a test it answers true, so the call can ship before any test starts. It never
+throws: offline or on an error it answers the shopper's last answer, else true. Answers are kept
+in `UserDefaults.standard` (pass `storage:` for another store), so a held-out shopper stays held
+out when a later launch cannot reach Bisky.
+
+Use the same id as `shopperId` on POST /v1/sessions (or a launch token's `sub`), and report
+When it answers false, also create no `BiskyAgentController` and call no `preload()` for that
+shopper: a hidden, preloaded chat still loads the chat page, opens a session and asks your
+server for a launch token, for a shopper who must never use it.
+
+every order with that id to POST /v1/orders, whether or not the shopper used the assistant,
+the ones placed in the chat included (send their `conversationId` when you have it): a repeat of
+an order Bisky placed is counted once, and chats without your shopper id (no launch token) are
+measured only through your orders.
+
+A shopper who has never had an answer on this device and whose request fails (offline at first
+launch) sees the assistant: an app cannot tell whether its retailer runs a test before Bisky says
+so, and hiding it from every failed first launch would hide it for retailers without a test too.
+For a report nobody can pad with made-up ids, also ask from your server
+(`GET /v1/shoppers/{id}/eligibility` with your API key) for every shopper, and start the test
+counting your server's checks only. Orders never count a shopper on their own: a shopper no check
+saw is left out of the report, so ask in every version of your app.
 
 ## Debugging
 

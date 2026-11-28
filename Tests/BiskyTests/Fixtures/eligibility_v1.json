@@ -1,0 +1,140 @@
+{
+	"$comment": "Since SDK 2.7.0: isEnabled(organization, shopperId), the question an app asks before it draws an entry point to the assistant (holdout tests, docs/integrations/SDKS.md 2.2). GET <host>/api/public/<organization>/eligibility?shopper=<id> answers {enabled, group}; only enabled matters to the app. Canonical copy: packages/embed/fixtures/eligibility_v1.json, checked by packages/embed/src/__tests__/eligibility-contract.test.ts; every SDK keeps a byte-identical copy (scripts/check-sdk-fixtures.ts). url.expect is compared as origin, path and an unordered set of decoded query pairs; null means no request is made and the answer is true. An SDK keeps each answer in the app's storage (storage below), so a held-out shopper stays held out when Bisky cannot answer, across launches. Keys starting with $ are comments.",
+	"url": [
+		{
+			"host": "https://bisky.ai",
+			"organization": "suppy",
+			"shopperId": "customer-42",
+			"expect": "https://bisky.ai/api/public/suppy/eligibility?shopper=customer-42"
+		},
+		{
+			"host": "https://chat.suppy.app/",
+			"organization": "suppy",
+			"shopperId": "42 / Zoë+ar",
+			"expect": "https://chat.suppy.app/api/public/suppy/eligibility?shopper=42%20%2F%20Zo%C3%AB%2Bar",
+			"$comment": "A trailing slash on the host is dropped; the id is percent-encoded, a + included."
+		},
+		{
+			"host": "https://bisky.ai",
+			"organization": "suppy",
+			"shopperId": "",
+			"expect": null,
+			"$comment": "No shopper id: nothing to split, always shown, no request."
+		},
+		{
+			"host": "https://bisky.ai",
+			"organization": "suppy",
+			"shopperId": "   ",
+			"expect": null,
+			"$comment": "Blank counts as none."
+		}
+	],
+	"responses": [
+		{
+			"status": 200,
+			"body": "{\"enabled\":false,\"group\":\"holdout\"}",
+			"expect": false,
+			"$comment": "The holdout group of a running test: draw no entry point."
+		},
+		{
+			"status": 200,
+			"body": "{\"enabled\":true,\"group\":\"exposed\"}",
+			"expect": true
+		},
+		{
+			"status": 200,
+			"body": "{\"enabled\":true,\"group\":null}",
+			"expect": true,
+			"$comment": "No test running."
+		},
+		{
+			"status": 200,
+			"body": "{\"enabled\":false,\"group\":\"holdout\",\"until\":\"2027-01-01T00:00:00Z\"}",
+			"expect": false,
+			"$comment": "Fields the SDK does not know are ignored."
+		},
+		{
+			"status": 200,
+			"body": "{\"group\":\"holdout\"}",
+			"expect": null,
+			"$comment": "No enabled: not an answer."
+		},
+		{
+			"status": 200,
+			"body": "{\"enabled\":\"false\"}",
+			"expect": null,
+			"$comment": "enabled must be a boolean."
+		},
+		{
+			"status": 200,
+			"body": "<html>",
+			"expect": null
+		},
+		{
+			"status": 429,
+			"body": "{\"enabled\":false}",
+			"expect": null,
+			"$comment": "Only a 200 is an answer."
+		},
+		{
+			"status": 404,
+			"body": "{\"type\":\"https://bisky.ai/problems/not_found\"}",
+			"expect": null
+		}
+	],
+	"fallback": [
+		{
+			"previous": null,
+			"expect": true,
+			"$comment": "No answer (offline, a timeout, a refusal, not an answer) and none ever stored for this shopper on this device: shown, as before holdout tests existed. A deliberate choice (ARCHITECTURE.md ADR-21): an SDK cannot tell a retailer with a test from one without, so failing closed would hide the assistant from every first launch that fails, for every retailer."
+		},
+		{
+			"previous": false,
+			"expect": false,
+			"$comment": "The last answer for this shopper stands, however old, in memory or read back from storage after a restart: a held-out shopper stays held out."
+		},
+		{
+			"previous": true,
+			"expect": true
+		}
+	],
+	"storage": {
+		"$comment": "Each answer is written to the app's storage (UserDefaults on iOS; SharedPreferences, AsyncStorage or localStorage when the app gives one elsewhere) under keyPrefix + the eligibility URL, as value. On a request that gives no answer, an SDK with no answer in memory reads the stored value: read maps it to the previous answer of fallback (null = none). A stored value is never used while Bisky answers.",
+		"keyPrefix": "bisky:eligible:",
+		"write": [
+			{
+				"enabled": false,
+				"value": "0"
+			},
+			{
+				"enabled": true,
+				"value": "1"
+			}
+		],
+		"read": [
+			{
+				"value": "0",
+				"expect": false
+			},
+			{
+				"value": "1",
+				"expect": true
+			},
+			{
+				"value": "false",
+				"expect": null,
+				"$comment": "Only 0 and 1 are stored values."
+			},
+			{
+				"value": "",
+				"expect": null
+			},
+			{
+				"value": null,
+				"expect": null,
+				"$comment": "Nothing stored."
+			}
+		]
+	},
+	"cacheSeconds": 600
+}

@@ -113,6 +113,9 @@ public struct BiskyAppearance: Sendable, Equatable {
     /// "Powered by Bisky". Takes effect only where Bisky allows the retailer to hide it.
     /// Since 2.2.0.
     public let showPoweredBy: Bool?
+    /// The "Privacy" link under the message box. Off for an app that shows its own privacy
+    /// notice. Since 2.8.0.
+    public let showPrivacy: Bool?
     /// `true` hides "Help with an order". This and the next two are named `hide` because that
     /// is all an app can do: what the retailer has switched off stays off. Since 2.0.0.
     public let hideOrderHelp: Bool?
@@ -164,6 +167,7 @@ public struct BiskyAppearance: Sendable, Equatable {
         showWelcome: Bool? = nil,
         showBack: Bool? = nil,
         showPoweredBy: Bool? = nil,
+        showPrivacy: Bool? = nil,
         hideOrderHelp: Bool? = nil,
         hideVoice: Bool? = nil,
         hideCall: Bool? = nil
@@ -220,6 +224,7 @@ public struct BiskyAppearance: Sendable, Equatable {
         self.showWelcome = showWelcome
         self.showBack = showBack
         self.showPoweredBy = showPoweredBy
+        self.showPrivacy = showPrivacy
         self.hideOrderHelp = hideOrderHelp
         self.hideVoice = hideVoice
         self.hideCall = hideCall
@@ -260,7 +265,7 @@ public struct BiskyAppearance: Sendable, Equatable {
         "buttons", "bubble", "font", "fontFamily", "starterStyle",
         "showHeader", "showLogo", "showBasket", "showBasketButton", "showBasketBar",
         "showCheckout", "showNewChat", "showHistory", "showFollowUps", "showSteps", "productSheet", "addFromCards",
-        "showAssistantName", "showStarters", "showWelcome", "showBack", "showPoweredBy",
+        "showAssistantName", "showStarters", "showWelcome", "showBack", "showPoweredBy", "showPrivacy",
         "hideOrderHelp", "hideVoice", "hideCall",
     ]
 
@@ -278,7 +283,7 @@ public struct BiskyAppearance: Sendable, Equatable {
             flag(showHeader), flag(showLogo), flag(showBasket), flag(showBasketButton), flag(showBasketBar),
             flag(showCheckout), flag(showNewChat), flag(showHistory), flag(showFollowUps), flag(showSteps), flag(productSheet),
             flag(addFromCards),
-            flag(showAssistantName), flag(showStarters), flag(showWelcome), flag(showBack), flag(showPoweredBy),
+            flag(showAssistantName), flag(showStarters), flag(showWelcome), flag(showBack), flag(showPoweredBy), flag(showPrivacy),
             flag(hideOrderHelp), flag(hideVoice), flag(hideCall),
         ]).compactMap { key, value in value.map { (key, $0) } }
     }
@@ -323,6 +328,7 @@ public struct BiskyAppearance: Sendable, Equatable {
             showWelcome: other.showWelcome ?? showWelcome,
             showBack: other.showBack ?? showBack,
             showPoweredBy: other.showPoweredBy ?? showPoweredBy,
+            showPrivacy: other.showPrivacy ?? showPrivacy,
             hideOrderHelp: other.hideOrderHelp ?? hideOrderHelp,
             hideVoice: other.hideVoice ?? hideVoice,
             hideCall: other.hideCall ?? hideCall
